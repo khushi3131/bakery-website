@@ -1,0 +1,78 @@
+<!-- SAME CODE... ONLY PRICE SYMBOL CHANGED -->
+
+<!-- 🔴 IMPORTANT: main JS changes niche diye gaye hain -->
+
+<script>
+const products=[
+  {id:1,name:'Triple Chocolate Fudge',cat:'Chocolate',price:7,emoji:'🍪',badge:'Bestseller',desc:'Three-chocolate layered fudge cookie. Impossibly rich.',rating:5},
+  {id:2,name:'Salted Caramel Crunch',cat:'Caramel',price:6,emoji:'🍬',badge:null,desc:'Brown butter dough, caramel swirl & flaky sea salt.',rating:5},
+  {id:3,name:'Classic Oatmeal Raisin',cat:'Classic',price:4,emoji:'🌾',badge:null,desc:'Chewy old-fashioned oats with plump golden raisins.',rating:4},
+  {id:4,name:'Peanut Butter Dream',cat:'Nut',price:6,emoji:'🥜',badge:null,desc:'Natural peanut butter, dark choc chips, crunchy edges.',rating:5},
+  {id:5,name:'Lemon Poppy Zest',cat:'Citrus',price:5,emoji:'🍋',badge:'New',desc:'Bright lemon curd filling, poppy seed shortbread shell.',rating:4},
+  {id:6,name:'Matcha White Choc',cat:'Special',price:7,emoji:'🍵',badge:'New',desc:'Premium ceremonial matcha paired with creamy white choc.',rating:5},
+  {id:7,name:'Red Velvet Sandwich',cat:'Special',price:8,emoji:'❤️',badge:null,desc:'Soft red velvet cookie with cream cheese frosting centre.',rating:5},
+  {id:8,name:'Cinnamon Snickerdoodle',cat:'Classic',price:4,emoji:'🌀',badge:null,desc:'Rolled in cinnamon sugar, pillowy soft, crisp edges.',rating:4},
+  {id:9,name:'Dark Choc Espresso',cat:'Chocolate',price:7,emoji:'☕',badge:null,desc:'70% dark chocolate intensified with fresh espresso.',rating:5},
+  {id:10,name:'Coconut Lime Crisp',cat:'Citrus',price:5,emoji:'🥥',badge:null,desc:'Toasted coconut, lime zest, and a caramelised base.',rating:4},
+  {id:11,name:'Hazelnut Praline',cat:'Nut',price:7,emoji:'🌰',badge:null,desc:'Roasted hazelnuts folded into a buttery praline dough.',rating:5},
+  {id:12,name:'Birthday Cake Blondie',cat:'Special',price:6,emoji:'🎂',badge:null,desc:'Vanilla bean blondie packed with rainbow sprinkles.',rating:4},
+];
+
+function renderProducts(){
+  const list=activeFilter==='All'?products:products.filter(p=>p.cat===activeFilter);
+  document.getElementById('product-grid').innerHTML=list.map(p=>`
+    <div class="product-card">
+      <div class="card-img">
+        ${p.badge?`<span class="card-badge">${p.badge}</span>`:''}
+        <span>${p.emoji}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-cat">${p.cat}</div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-desc">${p.desc}</div>
+        <div class="rating">${'★'.repeat(p.rating)}${'☆'.repeat(5-p.rating)}</div>
+        <div class="card-foot">
+          <div class="card-price">₹${p.price} <span>each</span></div>
+          <button class="add-btn" onclick="addToCart(${p.id})">+ Add</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderCart(){
+  const count=cart.reduce((a,b)=>a+b.qty,0);
+  document.getElementById('cart-count').innerText=count;
+  const total=cart.reduce((a,b)=>a+b.price*b.qty,0);
+  document.getElementById('cart-total').innerText='₹'+total.toFixed(2);
+
+  const body=document.getElementById('cart-body');
+  if(cart.length===0){
+    body.innerHTML='<div class="cart-empty"><div class="empty-icon">🛒</div><p>Your cart is empty.<br>Add some cookies!</p></div>';
+    return;
+  }
+
+  body.innerHTML=cart.map(i=>`
+    <div class="cart-item">
+      <div class="ci-emoji">${i.emoji}</div>
+      <div class="ci-info">
+        <div class="ci-name">${i.name}</div>
+        <div class="ci-price">₹${(i.price*i.qty).toFixed(2)}</div>
+      </div>
+      <div class="ci-qty">
+        <button class="qty-btn" onclick="changeQty(${i.id},-1)">−</button>
+        <span class="qty-num">${i.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${i.id},1)">+</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function checkout(){
+  if(!cart.length){showToast('❌','Your cart is empty!');return;}
+  const m=document.getElementById('payment').value;
+  const t=cart.reduce((a,b)=>a+b.price*b.qty,0).toFixed(2);
+  showToast('🎉','Order placed via '+m+'! Total: ₹'+t);
+  cart=[];saveCart();renderCart();
+}
+</script>
